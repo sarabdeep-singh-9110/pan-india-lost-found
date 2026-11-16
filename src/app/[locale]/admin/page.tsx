@@ -18,6 +18,8 @@ import { getAdminStats, getRecentActivity, getAnalyticsData } from '@/features/a
 import { OverviewCharts } from '@/components/admin/overview-charts';
 import { formatRelativeTime } from '@/lib/utils';
 
+export const dynamic = 'force-dynamic';
+
 interface AdminPageProps {
   params: Promise<{ locale: string }>;
 }

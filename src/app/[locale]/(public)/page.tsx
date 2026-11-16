@@ -23,7 +23,7 @@ import { StatsCounter } from "@/components/home/stats-counter";
 import { FAQAccordion } from "@/components/home/faq-accordion";
 import { Skeleton } from "@/components/ui/skeleton";
 
-export const revalidate = 60; // Revalidate public homepage every 60s
+export const dynamic = "force-dynamic";
 
 async function getStats() {
   try {

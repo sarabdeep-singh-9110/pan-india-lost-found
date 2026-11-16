@@ -25,6 +25,8 @@ import { ReportDetailClient } from "@/components/reports/report-detail-client";
 import { ReportCard } from "@/components/reports/report-card";
 import mongoose from "mongoose";
 
+export const dynamic = "force-dynamic";
+
 interface ReportDetailPageProps {
   params: Promise<{ id: string; locale: string }>;
 }

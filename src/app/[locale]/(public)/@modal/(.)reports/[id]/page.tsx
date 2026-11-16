@@ -2,6 +2,8 @@ import connectDB from "@/lib/mongodb";
 import { ItemReport } from "@/models";
 import { ReportModalView } from "@/components/reports/report-modal-view";
 
+export const dynamic = "force-dynamic";
+
 interface ModalPageProps {
   params: Promise<{ id: string; locale: string }>;
 }
