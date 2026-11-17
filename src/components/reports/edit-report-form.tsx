@@ -57,8 +57,12 @@ export function EditReportForm({ report }: EditReportFormProps) {
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
 
   // Form State initialized from existing report
+  const initialCategory =
+    ITEM_CATEGORIES.find(
+      (c) => c.id === report.category || c.name === report.category
+    )?.id || report.category || "Electronics";
   const [itemName, setItemName] = React.useState(report.itemName || "");
-  const [category, setCategory] = React.useState(report.category || "Electronics");
+  const [category, setCategory] = React.useState(initialCategory);
   const [subcategory, setSubcategory] = React.useState(report.subcategory || "");
   const [description, setDescription] = React.useState(report.description || "");
   const [brand, setBrand] = React.useState(report.brand || "");
@@ -92,7 +96,9 @@ export function EditReportForm({ report }: EditReportFormProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Dynamic subcategories
-  const currentCategoryObj = ITEM_CATEGORIES.find((c) => c.name === category);
+  const currentCategoryObj = ITEM_CATEGORIES.find(
+    (c) => c.id === category || c.name === category
+  );
   const subcategories = currentCategoryObj?.subcategories || [];
 
   // Dynamic cities
@@ -188,8 +194,18 @@ export function EditReportForm({ report }: EditReportFormProps) {
     setStep((prev) => Math.max(prev - 1, 1));
   };
 
+  const handleFormKeyDown = (e: React.KeyboardEvent<HTMLFormElement>) => {
+    if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") {
+      e.preventDefault();
+      if (step < 3) {
+        handleNext();
+      }
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (step !== 3) return;
     if (!validateStep(1) || !validateStep(2)) return;
 
     setIsSubmitting(true);
@@ -264,7 +280,11 @@ export function EditReportForm({ report }: EditReportFormProps) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form
+        onSubmit={handleSubmit}
+        onKeyDown={handleFormKeyDown}
+        className="space-y-6"
+      >
         {/* Step 1: Item Details */}
         {step === 1 && (
           <div className="space-y-4">
@@ -286,7 +306,7 @@ export function EditReportForm({ report }: EditReportFormProps) {
                 }}
               >
                 {ITEM_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.name}>
+                  <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
@@ -569,6 +589,7 @@ export function EditReportForm({ report }: EditReportFormProps) {
                 variant="primary"
                 size="sm"
                 isLoading={isSubmitting}
+                disabled={isSubmitting || isUploading}
                 leftIcon={<CheckCircle2 className="h-4 w-4" />}
               >
                 Save Changes
