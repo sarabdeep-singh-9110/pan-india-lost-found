@@ -16,7 +16,19 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 const THEME_STORAGE_KEY = "foundit-theme-preference";
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("system");
+  const [theme, setThemeState] = useState<Theme>(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
+        if (stored && (stored === "light" || stored === "dark" || stored === "system")) {
+          return stored;
+        }
+      } catch {
+        // Fallback to system default
+      }
+    }
+    return "system";
+  });
   const [resolvedTheme, setResolvedTheme] = useState<"light" | "dark">("light");
 
   // Load initial theme from localStorage safely
@@ -43,6 +55,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       const effectiveTheme = isDark ? "dark" : "light";
       setResolvedTheme(effectiveTheme);
+      root.style.colorScheme = effectiveTheme;
 
       if (isDark) {
         root.classList.add("dark");
